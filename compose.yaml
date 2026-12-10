@@ -1,0 +1,25 @@
+﻿name: farmabajio
+
+services:
+  mongo1:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "farmaRS", "--bind_ip_all"]
+    volumes:
+      - mongo1_data:/data/db
+
+  mongo2:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "farmaRS", "--bind_ip_all"]
+    volumes:
+      - mongo2_data:/data/db
+
+  mongo3:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "farmaRS", "--bind_ip_all"]
+    volumes:
+      - mongo3_data:/data/db
+
+volumes:
+  mongo1_data:
+  mongo2_data:
+  mongo3_data:
