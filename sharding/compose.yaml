@@ -1,0 +1,37 @@
+﻿name: farmabajio-sharding
+
+x-mongo: &mongo
+  image: mongo:8.0
+  healthcheck:
+    test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ ping: 1 })"]
+    interval: 3s
+    timeout: 5s
+    retries: 20
+
+services:
+  configsvr:
+    <<: *mongo
+    command: ["mongod", "--configsvr", "--replSet", "farmaCfg", "--port", "27017", "--bind_ip_all"]
+    volumes:
+      - config_data:/data/configdb
+
+  shard1:
+    <<: *mongo
+    command: ["mongod", "--shardsvr", "--replSet", "farmaShard1", "--port", "27017", "--bind_ip_all"]
+    volumes:
+      - shard1_data:/data/db
+
+  shard2:
+    <<: *mongo
+    command: ["mongod", "--shardsvr", "--replSet", "farmaShard2", "--port", "27017", "--bind_ip_all"]
+    volumes:
+      - shard2_data:/data/db
+
+  mongos:
+    <<: *mongo
+    command: ["mongos", "--configdb", "farmaCfg/configsvr:27017", "--port", "27017", "--bind_ip_all"]
+
+volumes:
+  config_data:
+  shard1_data:
+  shard2_data:
